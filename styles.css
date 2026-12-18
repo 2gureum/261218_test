@@ -252,15 +252,15 @@ body {
 
 .hero-illustration {
   position: relative;
-  width: 174px;
-  height: 174px;
+  width: 244px;
+  height: 196px;
   margin: 0 auto 20px;
 }
 
 .puppy-circle {
   width: 100%;
   height: 100%;
-  border-radius: 50%;
+  border-radius: 36px;
   background: linear-gradient(145deg, #fff6da 0%, #ffe8e3 100%);
   border: 4px solid #ffffff;
   box-shadow: 0 10px 26px rgba(255, 133, 119, 0.18);
@@ -268,11 +268,12 @@ body {
   align-items: center;
   justify-content: center;
   animation: gentleBounce 3.2s ease-in-out infinite;
+  padding: 6px;
 }
 
 .puppy-svg {
-  width: 148px;
-  height: 148px;
+  width: 100%;
+  height: 100%;
 }
 
 @keyframes gentleBounce {
@@ -623,6 +624,133 @@ body {
   font-size: 0.85rem;
 }
 
+.trait-highlight {
+  color: #e03131;
+  font-weight: 700;
+}
+
+/* MBTI 4가지 지표 퍼센트 그래프 */
+.gauge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.gauge-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.gauge-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+
+.gauge-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gauge-side.winner {
+  color: var(--coral-hover);
+  font-weight: 700;
+}
+
+.gauge-bar-track {
+  width: 100%;
+  height: 12px;
+  background: #f2e5d5;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+}
+
+.gauge-bar-left {
+  height: 100%;
+  background: linear-gradient(90deg, #ff9b8f, var(--coral));
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gauge-bar-right {
+  height: 100%;
+  background: linear-gradient(90deg, #ffe28a, #f5c351);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 상세 분석 카드 */
+.analysis-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.pros-cons-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.pc-col {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 12px;
+  border: 1.5px solid var(--border-soft);
+}
+
+.pc-pros {
+  border-color: #cde8d5;
+  background: #f6fcf8;
+}
+
+.pc-cons {
+  border-color: #ffd8d2;
+  background: #fff8f7;
+}
+
+.pc-title {
+  font-family: 'Jua', sans-serif;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+  color: var(--text-main);
+}
+
+.pc-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pc-list li {
+  font-size: 0.85rem;
+  color: var(--text-main);
+  line-height: 1.45;
+  padding-left: 14px;
+  position: relative;
+  word-break: keep-all;
+}
+
+.pc-list li::before {
+  content: '•';
+  position: absolute;
+  left: 2px;
+  color: var(--coral);
+  font-weight: 700;
+}
+
+.detail-text {
+  font-size: 0.92rem;
+  color: var(--text-main);
+  line-height: 1.62;
+  word-break: keep-all;
+}
+
 /* 궁합 카드 */
 .compatibility-grid {
   display: grid;
@@ -736,7 +864,8 @@ body {
     font-size: 1.12rem;
   }
 
-  .compatibility-grid {
+  .compatibility-grid,
+  .pros-cons-grid {
     grid-template-columns: 1fr;
   }
 }

@@ -32,6 +32,12 @@
   const resultDogNameEl = document.getElementById('result-dog-name');
   const resultSummaryEl = document.getElementById('result-summary');
   const resultTraitsEl = document.getElementById('result-traits');
+  const mbtiGaugeListEl = document.getElementById('mbti-gauge-list');
+  const resultProsEl = document.getElementById('result-pros');
+  const resultConsEl = document.getElementById('result-cons');
+  const resultGrowthEl = document.getElementById('result-growth');
+  const resultHowToUseEl = document.getElementById('result-how-to-use');
+  const resultBestAtEl = document.getElementById('result-best-at');
 
   const goodEmojiEl = document.getElementById('good-emoji');
   const goodNameEl = document.getElementById('good-name');
@@ -128,16 +134,20 @@
     }, 220);
   }
 
-  function calculateMbti() {
+  function getTraitScores() {
     const scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
-
     answers.forEach((selectedIdx, qIdx) => {
       if (selectedIdx === null) return;
       const trait = QUESTIONS[qIdx].options[selectedIdx].trait;
       scores[trait] += 1;
     });
+    return scores;
+  }
 
-    // 동점일 경우 다른 지표 성향을 미세 가중치로 반영해 자연스럽게 결정
+  function calculateMbti() {
+    const scores = getTraitScores();
+
+    // 동점(0:0 등)일 경우 다른 지표 성향을 미세 가중치로 반영해 자연스럽게 결정
     const ei =
       scores.E !== scores.I
         ? scores.E > scores.I
@@ -174,21 +184,104 @@
           ? 'J'
           : 'P';
 
-    return `${ei}${sn}${tf}${jp}`;
+    return { mbti: `${ei}${sn}${tf}${jp}`, scores };
   }
 
   function showLoadingAndResult() {
     showScreen('loading');
-    const mbti = calculateMbti();
+    const { mbti, scores } = calculateMbti();
 
     setTimeout(() => {
-      renderResult(mbti, true);
+      renderResult(mbti, true, scores);
       showScreen('result');
       isTransitioning = false;
     }, LOADING_DELAY_MS);
   }
 
-  function renderResult(mbti, updateUrl = false) {
+  function appendHighlightedTrait(li, text) {
+    const parts = text.split(/\*\*(.+?)\*\*/g);
+    parts.forEach((part, idx) => {
+      if (idx % 2 === 1) {
+        const strong = document.createElement('strong');
+        strong.className = 'trait-highlight';
+        strong.textContent = part;
+        li.appendChild(strong);
+      } else if (part) {
+        li.appendChild(document.createTextNode(part));
+      }
+    });
+  }
+
+  function renderMbtiGauges(mbti, scores) {
+    const hasAnswers = answers.some((a) => a !== null);
+    const axes = [
+      { left: 'E', right: 'I', leftName: '외향 (E)', rightName: '내향 (I)', idx: 0 },
+      { left: 'S', right: 'N', leftName: '감각 (S)', rightName: '직관 (N)', idx: 1 },
+      { left: 'T', right: 'F', leftName: '사고 (T)', rightName: '감정 (F)', idx: 2 },
+      { left: 'J', right: 'P', leftName: '판단 (J)', rightName: '인식 (P)', idx: 3 },
+    ];
+
+    mbtiGaugeListEl.innerHTML = '';
+
+    axes.forEach(({ left, right, leftName, rightName, idx }) => {
+      let leftPct = 50;
+      let rightPct = 50;
+
+      if (hasAnswers && scores) {
+        const lVal = scores[left] || 0;
+        const rVal = scores[right] || 0;
+        const total = lVal + rVal;
+        if (total > 0) {
+          leftPct = Math.round((lVal / total) * 100);
+          rightPct = 100 - leftPct;
+        }
+      } else {
+        // 공유 링크(?type=...)로 직접 들어온 경우 대표 비율 표시
+        const winner = mbti[idx];
+        leftPct = winner === left ? 70 : 30;
+        rightPct = 100 - leftPct;
+      }
+
+      const winnerChar = mbti[idx];
+
+      const item = document.createElement('div');
+      item.className = 'gauge-item';
+
+      const labels = document.createElement('div');
+      labels.className = 'gauge-labels';
+
+      const leftSpan = document.createElement('span');
+      leftSpan.className = `gauge-side ${winnerChar === left ? 'winner' : ''}`;
+      leftSpan.textContent = `${leftName} ${leftPct}%`;
+
+      const rightSpan = document.createElement('span');
+      rightSpan.className = `gauge-side ${winnerChar === right ? 'winner' : ''}`;
+      rightSpan.textContent = `${rightPct}% ${rightName}`;
+
+      labels.appendChild(leftSpan);
+      labels.appendChild(rightSpan);
+
+      const track = document.createElement('div');
+      track.className = 'gauge-bar-track';
+
+      const barLeft = document.createElement('div');
+      barLeft.className = 'gauge-bar-left';
+      barLeft.style.width = `${leftPct}%`;
+
+      const barRight = document.createElement('div');
+      barRight.className = 'gauge-bar-right';
+      barRight.style.width = `${rightPct}%`;
+
+      track.appendChild(barLeft);
+      track.appendChild(barRight);
+
+      item.appendChild(labels);
+      item.appendChild(track);
+      mbtiGaugeListEl.appendChild(item);
+    });
+  }
+
+  function renderResult(mbti, updateUrl = false, scores = null) {
     const data = DOG_RESULTS[mbti] || DOG_RESULTS.ENFP;
 
     resultEmojiEl.textContent = data.emoji;
@@ -200,9 +293,29 @@
     resultTraitsEl.innerHTML = '';
     data.traits.forEach((trait) => {
       const li = document.createElement('li');
-      li.textContent = trait;
+      appendHighlightedTrait(li, trait);
       resultTraitsEl.appendChild(li);
     });
+
+    renderMbtiGauges(data.mbti, scores);
+
+    resultProsEl.innerHTML = '';
+    data.pros.forEach((item) => {
+      const li = document.createElement('li');
+      li.textContent = item;
+      resultProsEl.appendChild(li);
+    });
+
+    resultConsEl.innerHTML = '';
+    data.cons.forEach((item) => {
+      const li = document.createElement('li');
+      li.textContent = item;
+      resultConsEl.appendChild(li);
+    });
+
+    resultGrowthEl.textContent = data.growthPoint;
+    resultHowToUseEl.textContent = data.howToUse;
+    resultBestAtEl.textContent = data.bestAt;
 
     const goodDog = DOG_RESULTS[data.goodMatch.mbti];
     goodEmojiEl.textContent = goodDog.emoji;
