@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나와 닮은 강아지는? | 멍BTI 성향 테스트</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-decorations" aria-hidden="true">
+    <span class="paw paw-1">🐾</span>
+    <span class="paw paw-2">🦴</span>
+    <span class="paw paw-3">🐾</span>
+    <span class="paw paw-4">💛</span>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <main class="app-shell">
+    <!-- 상단 프로그레스 바 (퀴즈 진행 중에만 표시) -->
+    <header id="progress-header" class="progress-header hidden" aria-live="polite">
+      <div class="progress-top">
+        <button id="prev-btn" type="button" class="btn-prev" aria-label="이전 질문으로 돌아가기">
+          <span class="arrow">←</span> 이전
+        </button>
+        <span id="progress-label" class="progress-label">1 / 10</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10" id="progress-track">
+        <div id="progress-fill" class="progress-fill" style="width: 10%;">
+          <span class="progress-paw" aria-hidden="true">🐾</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 1. 시작 화면 -->
+    <section id="screen-start" class="card screen active" aria-labelledby="start-title">
+      <div class="badge-pill">🐶 10문항으로 알아보는 나의 멍BTI</div>
+
+      <div class="hero-illustration" aria-hidden="true">
+        <div class="puppy-circle">
+          <svg class="puppy-svg" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- 귀 -->
+            <ellipse cx="44" cy="76" rx="22" ry="38" transform="rotate(18 44 76)" fill="#E39D66" />
+            <ellipse cx="136" cy="76" rx="22" ry="38" transform="rotate(-18 136 76)" fill="#E39D66" />
+            <!-- 얼굴 -->
+            <circle cx="90" cy="94" r="52" fill="#F7C992" />
+            <!-- 볼 터치 -->
+            <ellipse cx="56" cy="105" rx="10" ry="6" fill="#FF9E91" opacity="0.7" />
+            <ellipse cx="124" cy="105" rx="10" ry="6" fill="#FF9E91" opacity="0.7" />
+            <!-- 주둥이 -->
+            <ellipse cx="90" cy="112" rx="24" ry="18" fill="#FFF7EC" />
+            <!-- 눈 -->
+            <circle cx="69" cy="86" r="7" fill="#3E2B23" />
+            <circle cx="67" cy="83.5" r="2.3" fill="#FFFFFF" />
+            <circle cx="111" cy="86" r="7" fill="#3E2B23" />
+            <circle cx="109" cy="83.5" r="2.3" fill="#FFFFFF" />
+            <!-- 눈썹 -->
+            <path d="M62 72 Q69 68 76 72" stroke="#C57D47" stroke-width="3" stroke-linecap="round" />
+            <path d="M104 72 Q111 68 118 72" stroke="#C57D47" stroke-width="3" stroke-linecap="round" />
+            <!-- 코 -->
+            <ellipse cx="90" cy="104" rx="8" ry="5.5" fill="#4A352C" />
+            <ellipse cx="88" cy="102.5" rx="2.5" ry="1.2" fill="#8B6F63" />
+            <!-- 입 & 혀 -->
+            <path d="M81 113 Q90 121 99 113" stroke="#4A352C" stroke-width="3" stroke-linecap="round" fill="none" />
+            <path d="M86 116 Q90 128 94 116" fill="#FF8A7A" />
+            <!-- 스카프 -->
+            <path d="M54 137 Q90 153 126 137 L118 152 Q90 163 62 152 Z" fill="#FF8A7A" />
+            <circle cx="90" cy="150" r="6" fill="#FFE07D" />
+          </svg>
+        </div>
+        <span class="floating-heart heart-1">💕</span>
+        <span class="floating-heart heart-2">✨</span>
+      </div>
+
+      <h1 id="start-title" class="start-title">나와 닮은 강아지는?</h1>
+      <p class="start-subtitle">
+        일상 속 나의 행동으로 알아보는<br />
+        <strong>16가지 멍BTI 성향 테스트</strong>
+      </p>
+
+      <div class="start-meta">
+        <span>⏱️ 약 1분 소요</span>
+        <span>•</span>
+        <span>🐾 16종 강아지 매칭</span>
+      </div>
+
+      <button id="start-btn" type="button" class="btn-primary btn-large">
+        테스트 시작하기 <span aria-hidden="true">🐾</span>
+      </button>
+    </section>
+
+    <!-- 2. 질문 화면 -->
+    <section id="screen-quiz" class="card screen" aria-live="polite">
+      <div class="question-badge" id="question-number">Q1</div>
+      <h2 id="question-text" class="question-text"></h2>
+      <div id="options-list" class="options-list" role="group" aria-label="질문 선택지"></div>
+    </section>
+
+    <!-- 3. 로딩 화면 -->
+    <section id="screen-loading" class="card screen loading-screen" aria-live="polite">
+      <div class="loading-animation" aria-hidden="true">
+        <div class="loading-dog">🐶</div>
+        <div class="loading-dots">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+      <h2 class="loading-title">나와 닮은 강아지를 찾는 중...</h2>
+      <p class="loading-subtitle">10가지 일상 답변을 바탕으로<br />딱 맞는 멍뭉이를 데려오고 있어요!</p>
+    </section>
+
+    <!-- 4. 결과 화면 -->
+    <section id="screen-result" class="card screen result-screen" aria-labelledby="result-dog-name">
+      <div class="result-top-badge">나의 멍BTI 결과는?</div>
+
+      <div class="result-hero">
+        <div id="result-emoji-wrap" class="result-emoji-wrap" aria-hidden="true">
+          <span id="result-emoji" class="result-emoji">🐕</span>
+        </div>
+        <div id="result-mbti-chip" class="result-mbti-chip">ENFP</div>
+        <p id="result-nickname" class="result-nickname">해피 바이러스</p>
+        <h2 id="result-dog-name" class="result-dog-name">골든 리트리버</h2>
+        <p id="result-summary" class="result-summary"></p>
+      </div>
+
+      <div class="result-section traits-box">
+        <h3 class="section-heading">🐾 나의 강아지 성격 특징</h3>
+        <ul id="result-traits" class="traits-list"></ul>
+      </div>
+
+      <div class="compatibility-grid">
+        <div class="compat-card compat-good">
+          <div class="compat-label">💖 찰떡궁합 강아지</div>
+          <div class="compat-dog">
+            <span id="good-emoji" class="compat-emoji" aria-hidden="true">🐶</span>
+            <div>
+              <div id="good-name" class="compat-name"></div>
+              <div id="good-mbti" class="compat-mbti"></div>
+            </div>
+          </div>
+          <p id="good-desc" class="compat-desc"></p>
+        </div>
+
+        <div class="compat-card compat-bad">
+          <div class="compat-label">⚡ 환장궁합 강아지</div>
+          <div class="compat-dog">
+            <span id="bad-emoji" class="compat-emoji" aria-hidden="true">🐶</span>
+            <div>
+              <div id="bad-name" class="compat-name"></div>
+              <div id="bad-mbti" class="compat-mbti"></div>
+            </div>
+          </div>
+          <p id="bad-desc" class="compat-desc"></p>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button id="share-btn" type="button" class="btn-primary">
+          결과 공유하기 (링크 복사) 🔗
+        </button>
+        <button id="retry-btn" type="button" class="btn-secondary">
+          테스트 다시하기 🔄
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    링크가 클립보드에 복사되었어요! 🐾
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
